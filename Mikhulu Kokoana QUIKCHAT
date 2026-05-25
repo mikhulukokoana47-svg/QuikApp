@@ -1,0 +1,294 @@
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+
+        String firstName;
+        String lastName;
+        String username;
+        String password;
+        String phone;
+
+        System.out.println("===== REGISTRATION =====");
+
+        // FIRST NAME VALIDATION
+        while (true) {
+
+            System.out.print("Enter First Name: ");
+            firstName = scanner.nextLine();
+
+            if (firstName.matches("[a-zA-Z]+")) {
+                break;
+            } else {
+                System.out.println(
+                        "First name must contain letters only."
+                );
+            }
+        }
+
+        // LAST NAME VALIDATION
+        while (true) {
+
+            System.out.print("Enter Last Name: ");
+            lastName = scanner.nextLine();
+
+            if (lastName.matches("[a-zA-Z]+")) {
+                break;
+            } else {
+                System.out.println(
+                        "Last name must contain letters only."
+                );
+            }
+        }
+
+        // USERNAME VALIDATION
+        while (true) {
+
+            System.out.print("Enter Username: ");
+            username = scanner.nextLine();
+
+            if (username.contains("_")
+                    && username.length() <= 5) {
+
+                System.out.println(
+                        "Username successfully captured."
+                );
+
+                break;
+
+            } else {
+
+                System.out.println(
+                        "Username is not correctly formatted; "
+                        + "please ensure that your username "
+                        + "contains an underscore and is no "
+                        + "more than five characters in length."
+                );
+            }
+        }
+
+        // PASSWORD VALIDATION
+        while (true) {
+
+            System.out.print("Enter Password: ");
+            password = scanner.nextLine();
+
+            Register temp =
+                    new Register(
+                            firstName,
+                            lastName,
+                            username,
+                            password,
+                            ""
+                    );
+
+            if (temp.checkPasswordComplexity()) {
+
+                System.out.println(
+                        "Password successfully captured."
+                );
+
+                break;
+
+            } else {
+
+                System.out.println(
+                        "Password is not correctly formatted; "
+                        + "please ensure that the password "
+                        + "contains at least eight characters, "
+                        + "a capital letter, a number, and "
+                        + "a special character."
+                );
+            }
+        }
+
+        // PHONE VALIDATION
+        while (true) {
+
+            System.out.print(
+                    "Enter SA Cell Number (+27): "
+            );
+
+            phone = scanner.nextLine();
+
+            Register temp =
+                    new Register(
+                            firstName,
+                            lastName,
+                            username,
+                            password,
+                            phone
+                    );
+
+            if (temp.checkCellPhoneNumber()) {
+
+                System.out.println(
+                        "Cell phone number successfully added."
+                );
+
+                break;
+
+            } else {
+
+                System.out.println(
+                        "Cell phone number incorrectly formatted "
+                        + "or does not contain international code."
+                );
+            }
+        }
+
+        // FINAL REGISTER OBJECT
+        Register register =
+                new Register(
+                        firstName,
+                        lastName,
+                        username,
+                        password,
+                        phone
+                );
+
+        System.out.println(
+                "\nUser registered successfully."
+        );
+
+        // LOGIN SECTION
+        System.out.println("\n===== LOGIN =====");
+
+        Login login = new Login(register);
+
+        boolean loggedIn = false;
+
+        while (!loggedIn) {
+
+            System.out.print("Enter Username: ");
+            String loginUsername =
+                    scanner.nextLine();
+
+            System.out.print("Enter Password: ");
+            String loginPassword =
+                    scanner.nextLine();
+
+            loggedIn =
+                    login.loginUser(
+                            loginUsername,
+                            loginPassword
+                    );
+
+            System.out.println(
+                    login.returnLoginStatus(loggedIn)
+            );
+        }
+
+        // QUICKCHAT
+        System.out.println(
+                "\nWelcome to QuickChat."
+        );
+
+        System.out.print(
+                "How many messages do you want to send? "
+        );
+
+        int numMessages =
+                Integer.parseInt(
+                        scanner.nextLine()
+                );
+
+        int count = 0;
+
+        while (count < numMessages) {
+
+            count++;
+
+            System.out.println(
+                    "\n===== MESSAGE "
+                    + count
+                    + " ====="
+            );
+
+            Message msg =
+                    new Message(count, scanner);
+
+            // RECIPIENT VALIDATION
+            while (true) {
+
+                System.out.print(
+                        "Enter recipient number: "
+                );
+
+                String recipient =
+                        scanner.nextLine();
+
+                String result =
+                        msg.checkRecipientCell(
+                                recipient
+                        );
+
+                System.out.println(result);
+
+                if (result.equals(
+                        "Cell number accepted."
+                )) {
+
+                    msg.setRecipient(recipient);
+                    break;
+                }
+            }
+
+            // MESSAGE VALIDATION
+            while (true) {
+
+                System.out.print(
+                        "Enter message: "
+                );
+
+                String text =
+                        scanner.nextLine();
+
+                if (text.length() <= 250) {
+
+                    msg.setMessageText(text);
+
+                    System.out.println(
+                            "Message captured."
+                    );
+
+                    break;
+
+                } else {
+
+                    System.out.println(
+                            "Message exceeds 250 characters."
+                    );
+                }
+            }
+
+            // CREATE HASH
+            System.out.println(
+                    "Message Hash: "
+                    + msg.createMessageHash()
+            );
+
+            // SEND MESSAGE
+            System.out.println(
+                    msg.sentMessage()
+            );
+        }
+
+        // FINAL REPORT
+        System.out.println(
+                "\n===== REPORT ====="
+        );
+
+        System.out.println(
+                Message.printMessages()
+        );
+
+        System.out.println(
+                "Total messages sent: "
+                + Message.returnTotalMessages()
+        );
+    }
+}
